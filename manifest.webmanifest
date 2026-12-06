@@ -1,13 +1,13 @@
 {
-  "name": "רשימת קניות משודרגת",
+  "name": "רשימת הקניות שלי",
   "short_name": "רשימת קניות",
   "lang": "he",
   "dir": "rtl",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f7fb",
-  "theme_color": "#2563eb",
+  "background_color": "#f5f4ec",
+  "theme_color": "#234438",
   "description": "אפליקציית רשימת קניות עם שמירה מקומית והתקנה למסך הבית.",
   "icons": [
     {

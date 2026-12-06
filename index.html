@@ -2,14 +2,14 @@
 <html lang="he" dir="rtl">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#2563eb" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#234438" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="רשימת קניות" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <title>רשימת קניות משודרגת</title>
+  <title>רשימת הקניות שלי</title>
   <style>
     :root{
       --bg:#f5f7fb;
@@ -373,26 +373,95 @@
     @media (prefers-reduced-motion: reduce){
       *{scroll-behavior:auto;transition:none !important}
     }
+      :root{
+      --bg:#f5f4ec;--card:#fffefa;--card-2:#f5f6ef;--ink:#20382e;--muted:#52675b;
+      --line:#d9e0d5;--accent:#234438;--accent-2:#335548;--warn:#aa3730;
+      --shadow:0 8px 26px rgba(35,68,56,.06);--radius:22px;
+    }
+    [hidden]{display:none!important}
+    body{background:var(--bg)}
+    .wrap{max-width:750px;padding:12px 16px max(28px,env(safe-area-inset-bottom))}
+    .topbar,.brand{display:flex;align-items:center;gap:12px}
+    .topbar{justify-content:space-between;margin:0 0 14px}
+    .brand{font-weight:850;font-size:1rem;white-space:nowrap}
+    .brand svg{inline-size:34px;block-size:34px;background:#dae7d4;padding:6px;border-radius:11px}
+    .hero{margin:0 0 12px}
+    .hero-main{border:0;background:#234438;color:#fffefa;padding:20px;border-radius:24px}
+    .hero h1{font-size:clamp(1.6rem,7vw,2.15rem);line-height:1.13;letter-spacing:-.045em}
+    .hero p{color:#e0eede;font-size:.95rem;margin-top:8px}
+    .progress-wrap{height:6px;background:#4a675a;margin-top:12px}
+    .progress-bar{background:#c5e784}
+    .section{padding:16px}
+    .section-title{font-size:1.12rem;font-weight:820}
+    .quick{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:8px}
+    button,select,input:not([type=checkbox]),summary{min-height:44px}
+    input:not([type=checkbox]),select,textarea{font-size:16px}
+    input:not([type=checkbox]), select, textarea{background:#fcfcf7}
+    .primary{font-weight:750}
+    :focus-visible{outline:3px solid #729b60;outline-offset:2px}
+    summary{display:flex;align-items:center;gap:7px;cursor:pointer;list-style:none;font-weight:700}
+    summary::-webkit-details-marker{display:none}
+    summary::before{content:'+';font-size:1.05rem;color:#587051}
+    details[open]>summary::before{content:'−'}
+    .bulk-options{margin-top:7px}
+    .bulk-options>summary{color:#335749}
+    .bulk-options textarea,.bulk-options select{margin-bottom:9px}
+    .list-heading{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+    .badge{background:#e9efe1;color:#335749}
+    .tabs{gap:3px;background:#eff2e9;padding:3px;border-radius:15px}
+    .tab{border-color:transparent;background:transparent;padding:6px 13px;font-size:.92rem;min-height:44px}
+    .tab.active{color:#193e31;background:#fffefa;border-color:#cedccd;font-weight:800}
+    .controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(78px,auto);align-items:start;gap:8px}
+    .list-options{position:relative}
+    .list-options>summary{border:1px solid var(--line);border-radius:14px;padding-inline:10px}
+    .options-panel{position:absolute;top:calc(100% + 6px);inset-inline-end:0;z-index:3;width:min(245px,75vw);background:var(--card);border:1px solid var(--line);border-radius:16px;display:grid;gap:7px;padding:10px;box-shadow:0 12px 28px #23443826}
+    .group{overflow:visible;background:var(--card);border-color:var(--line);border-radius:16px}
+    .group-head{background:#edf1e7;border-radius:15px 15px 0 0}
+    .list .item{display:grid;grid-template-columns:44px minmax(0,1fr) auto 44px;grid-template-areas:none;align-items:center;gap:6px;padding:8px}
+    .list .item>*{grid-area:auto}
+    .list .item .check{appearance:none;inline-size:44px;block-size:44px;margin:0;border:0;border-radius:10px;padding:0;background:transparent;box-shadow:none;display:grid;place-items:center;cursor:pointer}
+    .check::before{content:'';inline-size:24px;block-size:24px;border:2px solid #77917c;border-radius:8px;background:#fffefa}
+    .check:checked::before{content:'✓';display:grid;place-items:center;background:#234438;border-color:#234438;color:white;font-size:17px;font-weight:900}
+    .item .name{white-space:normal;overflow-wrap:anywhere;line-height:1.17}
+    .item .meta{font-size:.75rem;color:var(--muted)}
+    .item.done .name{color:var(--muted)}
+    .qty-box{gap:2px}.qty-btn{inline-size:44px;block-size:44px;padding:0;min-height:44px;background:#f0f3ea}.qty-value{min-width:20px}
+    .item-more{position:relative}
+    .item-more>summary{justify-content:center;font-size:1.5rem;line-height:1;border-radius:9px}
+    .item-more>summary::before{display:none}
+    .item-more[open]>summary{background:#e9efe1}
+    .item-more select,.item-more .item-actions{position:absolute;z-index:2;inset-inline-end:0;width:170px;background:#fffefa;box-shadow:var(--shadow)}
+    .item-more select{top:44px}
+    .item-more .item-actions{top:90px;padding:4px;border-radius:10px}
+    .item-more .item-actions button{width:100%}
+    .empty{background:#f6f8ef;border-color:#d1dcc9;color:var(--muted)}
+    .app-footer{display:flex;align-items:center;gap:10px;justify-content:center;padding:12px 4px}
+    @media(max-width:420px){
+      .wrap{padding-inline:11px}.section{padding:12px}.list .item{grid-template-columns:44px minmax(0,1fr) auto 38px;gap:3px;padding-inline:3px}
+      .qty-box{gap:0}.list-heading{align-items:flex-start}.topbar .ghost{padding-inline:9px}
+    }
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
   </style>
 </head>
 <body>
   <main class="wrap">
+    <header class="topbar">
+      <span class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 9h18l-2 11H5L3 9Zm4 0 4-6m6 6-4-6M9 13v3m6-3v3"/></svg> בקניות</span>
+      <button type="button" class="ghost" id="btn-export">שיתוף הרשימה</button>
+    </header>
     <section class="hero">
       <div class="hero-main">
-        <h1>רשימת קניות</h1>
-        <p>גרסה משודרגת עם הוספה מהירה, זיהוי כמויות, השלמה אוטומטית, חיפוש, סינון, מיון, סטטיסטיקה, ניקוי פריטים שסומנו ובדיקות למפתחים.</p>
-        <div class="toolbar" style="margin-top:12px">
-          <button type="button" class="ghost" id="btn-install" hidden>התקן אפליקציה</button>
-          <span class="hint" id="install-state">השמירה תישמר טוב יותר כשפותחים את האפליקציה מכתובת קבועה ומוסיפים למסך הבית.</span>
-        </div>
+        <h1>רשימת הקניות שלי</h1>
+        <p id="progress-label" role="status">הרשימה מחכה לפריט הראשון.</p>
         <div class="runtime-note" id="runtime-note" hidden></div>
         <div class="progress-wrap" aria-label="התקדמות">
           <div class="progress-bar" id="progress-bar"></div>
         </div>
-        <div class="footer-note" id="progress-label">0% הושלמו</div>
+
       </div>
 
-      <div class="stats">
+      <div class="stats" hidden>
         <div class="stat"><div class="label">סה"כ פריטים</div><div class="value" id="stat-total">0</div></div>
         <div class="stat"><div class="label">בוצעו</div><div class="value" id="stat-done">0</div></div>
         <div class="stat"><div class="label">נותרו</div><div class="value" id="stat-open">0</div></div>
@@ -400,57 +469,34 @@
       </div>
     </section>
 
-    <section class="card section" aria-labelledby="add-title">
-      <h2 class="section-title" id="add-title">הוספת פריטים</h2>
-      <div class="row">
-        <div class="col">
-          <label class="hint" for="bulk">הדבקה מרובה או שורה בודדת</label>
-          <textarea id="bulk" placeholder="לדוגמה:
-ביצים
-2 קמח ללחם מנופה
-גבינה צהובה 9
-קוטג
-דג סלמון - 6 חתיכות"></textarea>
-          <div class="footer-note">אפשר להוסיף בכמה שורות או בפסיקים. קיצור מקלדת: Ctrl או Cmd + Enter.</div>
+    <section class="card section composer" aria-labelledby="add-title">
+      <h2 class="section-title" id="add-title">מה חסר בבית?</h2>
+      <div class="quick">
+        <div class="inline-hint">
+          <label class="sr-only" for="single">שם הפריט</label>
+          <input id="single" list="suggestions" placeholder="למשל: 2 חלב" autocomplete="off" enterkeyhint="done" />
+          <div class="ghost-hint" id="ghost" aria-hidden="true"></div>
         </div>
-
-        <div class="col">
-          <label class="hint" for="category">קטגוריה ברירת מחדל</label>
-          <select id="category"></select>
-          <div class="toolbar" style="margin-top:10px">
-            <button type="button" class="primary" id="btn-add">הוסף מרשימת ההדבקה</button>
-            <button type="button" class="ghost" id="btn-clear-input">נקה שדה</button>
-          </div>
-
-          <hr style="margin:16px 0;border:none;border-top:1px solid var(--line)">
-
-          <label class="hint" for="single">פריט בודד עם השלמה אוטומטית</label>
-          <div class="inline-hint">
-            <input id="single" list="suggestions" placeholder="הקלד למשל: מ → מלח" autocomplete="off" />
-            <div class="ghost-hint" id="ghost" aria-hidden="true"></div>
-          </div>
-          <datalist id="suggestions"></datalist>
-          <div class="toolbar" style="margin-top:10px">
-            <button type="button" class="primary" id="btn-add-one">הוסף פריט</button>
-          </div>
-          <div class="footer-note">טאב או חץ ימינה מקבלים השלמה. אנטר מוסיף לרשימה.</div>
-        </div>
+        <button type="button" class="primary" id="btn-add-one">+ הוספה</button>
       </div>
-
-      <details style="margin-top:12px">
-        <summary>כללי זיהוי קלט</summary>
-        <div class="hint" style="margin-top:8px">
-          אם שורה מתחילה במספר נזהה אותו ככמות. אפשר גם לכתוב מספר בסוף, למשל "גבינה צהובה 9".
-          נתמכים גם דפוסים כמו "דג סלמון - 6 חתיכות".
-          ניתן לציין קטגוריה בסוף השורה בתוך סוגריים מרובעים, למשל: "עגבניות [ירקות ופירות]".
+      <datalist id="suggestions"></datalist>
+      <details class="bulk-options">
+        <summary>הדבקת כמה פריטים</summary>
+        <label for="bulk" class="hint">פריט בכל שורה, או רשימה מופרדת בפסיקים</label>
+        <textarea id="bulk" placeholder="ביצים&#10;2 חלב&#10;עגבניות [ירקות ופירות]"></textarea>
+        <label for="category" class="hint">קטגוריית ברירת מחדל להדבקה</label>
+        <select id="category"></select>
+        <div class="toolbar">
+          <button type="button" class="primary" id="btn-add">הוספת כל הפריטים</button>
+          <button type="button" class="ghost" id="btn-clear-input">ניקוי שדה</button>
         </div>
       </details>
     </section>
 
     <section class="card section" aria-labelledby="list-title" style="margin-top:14px">
-      <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+      <div class="list-heading">
         <h2 class="section-title" id="list-title" style="margin:0">הרשימה שלי <span class="badge" id="count-badge">0</span></h2>
-        <div class="tabs" id="tabs"></div>
+        <div class="tabs" id="tabs" role="group" aria-label="סינון פריטים"></div>
       </div>
 
       <div class="controls">
@@ -458,6 +504,9 @@
           <label class="sr-only" for="search">חיפוש</label>
           <input id="search" placeholder="חיפוש לפי שם או קטגוריה" />
         </div>
+        <details class="list-options">
+          <summary>אפשרויות</summary>
+          <div class="options-panel">
         <div>
           <label class="sr-only" for="sort">מיון</label>
           <select id="sort">
@@ -475,16 +524,21 @@
             <option value="flat">תצוגה: רשימה אחת</option>
           </select>
         </div>
-        <button type="button" id="btn-export" class="ghost">ייצוא/שיתוף</button>
-        <button type="button" id="btn-clear-done" class="soft-ok">מחק בוצעו</button>
-        <button type="button" id="btn-reset" class="danger" title="איפוס מלא">איפוס מלא</button>
+            <button type="button" id="btn-clear-done" class="soft-ok">מחיקת פריטים שנקנו</button>
+            <button type="button" id="btn-reset" class="danger">איפוס הרשימה</button>
+          </div>
+        </details>
       </div>
 
       <div id="list-root" class="groups" aria-live="polite" style="margin-top:14px"></div>
       <div class="empty" id="empty">אין פריטים ברשימה כרגע.</div>
     </section>
 
-    <section class="card section" id="tests-card" style="margin-top:14px">
+    <footer class="app-footer">
+      <button type="button" class="ghost" id="btn-install" hidden>התקנה למסך הבית</button>
+      <span class="hint" id="install-state">הרשימה נשמרת בדפדפן הזה.</span>
+    </footer>
+    <section class="card section" id="tests-card" hidden style="margin-top:14px">
       <details>
         <summary>בדיקות אוטומטיות (למפתחים)</summary>
         <div class="hint" style="margin:8px 0">הבדיקות לא משנות נתונים קיימים. אפשר להריץ גם עם <code>?test=1</code>.</div>
@@ -508,8 +562,8 @@
       const CATEGORIES = ['', 'ירקות ופירות','מוצרי חלב','בשר ודגים','מאפים וקמח','שימורים ותבלינים','נקיון וטואלטיקה','קפואים','שתיה','אחר'];
       const FILTERS = [
         { value:'all', label:'הכל' },
-        { value:'open', label:'פתוחים' },
-        { value:'done', label:'בוצעו' }
+        { value:'open', label:'לקנות' },
+        { value:'done', label:'נקנו' }
       ];
 
       const COMMON_ITEMS = [
@@ -577,6 +631,7 @@
         render();
 
         if (new URLSearchParams(location.search).get('test') === '1'){
+          document.getElementById('tests-card').hidden = false;
           const res = runTests();
           renderTestResults(res);
           const det = document.querySelector('#tests-card details');
@@ -657,6 +712,7 @@
           btn.type = 'button';
           btn.className = 'tab' + (ui.filter === filter.value ? ' active' : '');
           btn.textContent = filter.label;
+          btn.setAttribute('aria-pressed', String(ui.filter === filter.value));
           btn.addEventListener('click', ()=>{
             ui.filter = filter.value;
             saveSettings();
@@ -696,7 +752,7 @@
 
         dom.single.addEventListener('input', ()=>showGhost(dom.single.value));
         dom.single.addEventListener('keydown', (e)=>{
-          if ((e.key === 'Tab' || e.key === 'ArrowRight') && dom.ghost.textContent){
+          if (e.key === 'ArrowRight' && dom.ghost.textContent){
             e.preventDefault();
             acceptInlineCompletion();
             return;
@@ -1149,7 +1205,10 @@
         dom.statOpen.textContent = String(open);
         dom.statCats.textContent = String(total ? categories : 0);
         dom.progressBar.style.width = `${percent}%`;
-        dom.progressLabel.textContent = `${percent}% הושלמו`;
+        dom.progressLabel.textContent = !total ? 'הרשימה מחכה לפריט הראשון.' : !open ? 'הכול בעגלה!' : open === 1 ? 'נשאר פריט אחד לקנות' : `נשארו ${open} פריטים לקנות`;
+        const progress = dom.progressBar.parentElement;
+        progress.setAttribute('role','progressbar');
+        progress.setAttribute('aria-valuenow',String(percent));
         dom.badge.textContent = String(items.length);
         dom.btnClearDone.disabled = done === 0;
 
@@ -1157,7 +1216,7 @@
 
         const isFilteredEmpty = total > 0 && items.length === 0;
         dom.empty.style.display = items.length ? 'none' : 'block';
-        dom.empty.textContent = isFilteredEmpty ? 'לא נמצאו פריטים בהתאם לחיפוש או לסינון.' : 'אין פריטים ברשימה כרגע.';
+        dom.empty.textContent = isFilteredEmpty ? (ui.search ? 'לא מצאתי פריטים שמתאימים לחיפוש.' : ui.filter === 'open' ? 'לא נשאר מה לקנות.' : 'עדיין אין כאן פריטים שנקנו.') : 'עדיין אין פריטים. מה הדבר הראשון שצריך לקנות?';
 
         if (!items.length) return;
 
@@ -1196,7 +1255,7 @@
         checkbox.type = 'checkbox';
         checkbox.className = 'check';
         checkbox.checked = item.done;
-        checkbox.setAttribute('aria-label', 'סמן כבוצע');
+        checkbox.setAttribute('aria-label', (item.done ? 'החזרה לרשימת הקניות: ' : 'סימון כנקנה: ') + item.name);
         checkbox.addEventListener('change', ()=>toggleDone(item.id));
 
         const nameWrap = document.createElement('div');
@@ -1276,7 +1335,13 @@
         remove.addEventListener('click', ()=>removeItem(item.id));
         actions.appendChild(remove);
 
-        li.append(checkbox, nameWrap, qtyBox, catSelect, actions);
+        const more = document.createElement('details');
+        more.className = 'item-more';
+        const summary = document.createElement('summary');
+        summary.textContent = '⋯';
+        summary.setAttribute('aria-label', 'אפשרויות לפריט: ' + item.name);
+        more.append(summary,catSelect,actions);
+        li.append(checkbox, nameWrap, qtyBox, more);
         return li;
       }
 

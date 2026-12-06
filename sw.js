@@ -1,33 +1,38 @@
-const CACHE_NAME = 'shopping-list-pwa-v1';
-const ASSETS = [
-  './',
-  './index.html',
-  './manifest.webmanifest',
-  './icon-192.png',
-  './icon-512.png'
-];
-
+const CACHE_NAME = 'shopping-list-pwa-v2';
+const CACHE_PREFIX = 'shopping-list-pwa-v';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const SCOPE = self.registration.scope;
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)));
-  self.skipWaiting();
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.addAll(ASSETS.map(path => new Request(new URL(path, SCOPE), { cache: 'reload' })));
+    await self.skipWaiting();
+  })());
 });
-
 self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))))
-  );
-  self.clients.claim();
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME).map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
-
 self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET') return;
-  event.respondWith(
-    caches.match(event.request).then(cached => {
-      return cached || fetch(event.request).then(response => {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy)).catch(() => {});
+  const { request } = event;
+  if (request.method !== 'GET' || !request.url.startsWith(SCOPE)) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const canonical = new URL('./index.html', SCOPE);
+    if (request.mode === 'navigate') {
+      try {
+        const response = await fetch(request, { cache: 'no-cache' });
+        if (response.ok && [canonical.pathname, new URL(SCOPE).pathname].includes(new URL(request.url).pathname)) {
+          try { await cache.put(canonical, response.clone()); } catch (_) {}
+        }
         return response;
-      }).catch(() => caches.match('./index.html'));
-    })
-  );
+      } catch (_) {
+        return await cache.match(canonical) || Response.error();
+      }
+    }
+    return await cache.match(request) || await fetch(request);
+  })());
 });
