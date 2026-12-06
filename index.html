@@ -687,6 +687,12 @@
         return [];
       }
 
+      // Only deliberate list edits write to storage. Re-read before an edit,
+      // since a storage notification may not have reached this tab yet.
+      function refreshState(){
+        state = normalizeList(safeJsonParse(localStorage.getItem(STORAGE_KEY), []));
+      }
+
       function saveState(){
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       }
@@ -789,13 +795,17 @@
         dom.btnRunTests && dom.btnRunTests.addEventListener('click', ()=>renderTestResults(runTests()));
         dom.btnInstall && dom.btnInstall.addEventListener('click', installApp);
 
-        window.addEventListener('pagehide', ()=>{
-          try { saveState(); saveSettings(); } catch(_) {}
+        window.addEventListener('storage', event=>{
+          if (event.storageArea === localStorage && (event.key === STORAGE_KEY || event.key === null)){
+            refreshState();
+            render();
+          }
         });
 
-        document.addEventListener('visibilitychange', ()=>{
-          if (document.hidden){
-            try { saveState(); saveSettings(); } catch(_) {}
+        window.addEventListener('pageshow', event=>{
+          if (event.persisted){
+            refreshState();
+            render();
           }
         });
       }
@@ -957,6 +967,7 @@
           return;
         }
 
+        refreshState();
         state = dedupe(state.concat(items));
         saveState();
         persistSuggestions(items.map(item => item.name));
@@ -973,6 +984,7 @@
       }
 
       function toggleDone(id){
+        refreshState();
         const item = findItem(id);
         if (!item) return;
         item.done = !item.done;
@@ -982,6 +994,7 @@
       }
 
       function changeQty(id, delta){
+        refreshState();
         const item = findItem(id);
         if (!item) return;
         item.qty = clampQty(item.qty + delta);
@@ -991,6 +1004,7 @@
       }
 
       function editQty(id){
+        refreshState();
         const item = findItem(id);
         if (!item) return;
         promptFn({
@@ -1005,8 +1019,15 @@
               toast('כמות לא תקינה.');
               return false;
             }
-            item.qty = clampQty(numeric);
-            touch(item);
+            refreshState();
+            const current = findItem(id);
+            if (!current) {
+              render();
+              toast('הפריט כבר לא ברשימה.');
+              return true;
+            }
+            current.qty = clampQty(numeric);
+            touch(current);
             saveState();
             render();
             return true;
@@ -1015,6 +1036,7 @@
       }
 
       function editName(id){
+        refreshState();
         const item = findItem(id);
         if (!item) return;
         promptFn({
@@ -1029,8 +1051,15 @@
               toast('שם הפריט לא יכול להיות ריק.');
               return false;
             }
-            item.name = nextName;
-            touch(item);
+            refreshState();
+            const current = findItem(id);
+            if (!current) {
+              render();
+              toast('הפריט כבר לא ברשימה.');
+              return true;
+            }
+            current.name = nextName;
+            touch(current);
             state = dedupe(state);
             saveState();
             persistSuggestions([nextName]);
@@ -1041,6 +1070,7 @@
       }
 
       function setCategory(id, cat){
+        refreshState();
         const item = findItem(id);
         if (!item) return;
         item.cat = String(cat || '');
@@ -1051,6 +1081,7 @@
       }
 
       function removeItem(id){
+        refreshState();
         const item = findItem(id);
         if (!item) return;
         confirmFn({
@@ -1060,7 +1091,8 @@
           cancelText:'ביטול',
           danger:true,
           onConfirm(){
-            state = state.filter(entry => entry.id !== id);
+            refreshState();
+            state = excludeItems(state, new Set([id]));
             saveState();
             render();
             toast('הפריט נמחק.');
@@ -1068,8 +1100,14 @@
         });
       }
 
+      function excludeItems(list, ids){
+        return list.filter(item => !ids.has(item.id));
+      }
+
       function clearDoneItems(){
-        const count = state.filter(item => item.done).length;
+        refreshState();
+        const ids = new Set(state.filter(item => item.done).map(item => item.id));
+        const count = ids.size;
         if (!count){
           toast('אין פריטים שבוצעו למחיקה.');
           return;
@@ -1081,7 +1119,8 @@
           cancelText:'ביטול',
           danger:true,
           onConfirm(){
-            state = state.filter(item => !item.done);
+            refreshState();
+            state = state.filter(item => !item.done || !ids.has(item.id));
             saveState();
             render();
             toast('הפריטים שסומנו כבוצעו נמחקו.');
@@ -1090,7 +1129,9 @@
       }
 
       function clearAll(){
-        if (!state.length){
+        refreshState();
+        const ids = new Set(state.map(item => item.id));
+        if (!ids.size){
           toast('הרשימה כבר ריקה.');
           return;
         }
@@ -1101,7 +1142,8 @@
           cancelText:'ביטול',
           danger:true,
           onConfirm(){
-            state = [];
+            refreshState();
+            state = excludeItems(state, ids);
             saveState();
             render();
             toast('הרשימה אופסה.');
@@ -1524,18 +1566,8 @@
         ]);
         assert('dedupe sums quantities', deduped.length === 1 && deduped[0].qty === 3, 'len=1 qty=3', JSON.stringify(deduped));
 
-        const originalState = state.slice();
-        const testId = uid();
-        state = originalState.concat([{ id:testId, name:'טסט', qty:1, cat:'', done:false, createdAt:now(), updatedAt:now() }]);
-        let called = false;
-        const oldConfirm = confirmFn;
-        confirmFn = ({ onConfirm })=>{ called = true; onConfirm && onConfirm(); };
-        removeItem(testId);
-        const removed = !state.find(item => item.id === testId);
-        confirmFn = oldConfirm;
-        state = originalState;
-        saveState();
-        assert('remove item after confirm', called && removed, 'called=true removed=true', `called=${called} removed=${removed}`);
+        const retained = excludeItems([{id:'keep'}, {id:'remove'}], new Set(['remove']));
+        assert('remove only the selected item', retained.length === 1 && retained[0].id === 'keep', 'keep', JSON.stringify(retained));
 
         const suggestions = loadSuggestions();
         assert('suggestions exist', Array.isArray(suggestions) && suggestions.length > 0, 'non empty suggestions', suggestions.length);

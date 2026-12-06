@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shopping-list-pwa-v2';
+const CACHE_NAME = 'shopping-list-pwa-v3';
 const CACHE_PREFIX = 'shopping-list-pwa-v';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const SCOPE = self.registration.scope;
